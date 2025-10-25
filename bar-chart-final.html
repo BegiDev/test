@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadval Viktorinasi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: rgba(18, 18, 22, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 14px 20px;
+      background: rgba(30, 30, 38, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .back-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #818cf8;
+      transition: background 0.2s;
+    }
+
+    .back-button svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .progress-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 6px;
+      background-color: rgba(60, 60, 70, 0.7);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    }
+
+    .progress-info {
+      font-size: 13px;
+      color: #a5b4fc;
+      font-weight: 700;
+      white-space: nowrap;
+      min-width: 50px;
+      text-align: right;
+      padding-right: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .progress {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .progress-bar {
+        max-width: 300px;
+      }
+
+      .progress-info {
+        font-size: 12px;
+      }
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 100px;
+      width: 100%;
+      min-height: calc(100vh - 80px);
+    }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 700px;
+      background: rgba(30, 30, 38, 0.95);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .quiz-title {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .quiz-title p {
+      margin-top: 12px;
+    }
+
+    .question-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+      color: #a5b4fc;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .chart-wrapper {
+      margin-top: 1px;
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Fix: Add explicit height for larger screens */
+      height: 300px;
+      padding-left: 45px;
+    }
+
+    .question-type-intro {
+      background: rgba(20, 20, 28, 0.4);
+      border-radius: 16px;
+      border: 1px solid rgba(99, 102, 241, 0.1);
+      padding: 30px;
+    }
+
+    .grid-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(100, 100, 120, 0.3) 50%, transparent 100%);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 10px;
+      z-index: 2;
+    }
+
+    .bar {
+      flex: 1;
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.4) 0%, rgba(139, 92, 246, 0.3) 100%);
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      border: 2px solid transparent;
+      touch-action: manipulation;
+    }
+
+    .bar.clickable {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bar.clickable:hover {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.7) 0%, rgba(139, 92, 246, 0.6) 100%);
+      transform: translateY(-2px) !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .bar.selected {
+      background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
+      border-color: #4c1d95 !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
+    }
+
+    .bar.selected .bar-value {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px) !important;
+    }
+
+    .bar.correct-answer {
+      background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%) !important;
+      border-color: #4c1d95 !important;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
+    }
+
+    .bar.correct-answer .bar-value {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px) !important;
+    }
+
+    .bar.non-clickable {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .bar-value {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(5px);
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bar.non-clickable .bar-value {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    .bar-value::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #8b5cf6;
+    }
+
+    .bar.clickable:hover .bar-value {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    .bar.unselected .bar-value {
+      opacity: 0 !important;
+      transform: translateX(-50%) translateY(5px) !important;
+      transition: none !important;
+    }
+
+    .y-labels {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #a5b4fc;
+      font-weight: 500;
+      transform: translateX(-1px);
+    }
+
+    .label-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-left: 45px;
+      gap: 12px;
+      padding-right: 10px;
+    }
+
+    .label-box {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .label-line {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 1px;
+      width: 100%;
+      background-color: rgba(100, 100, 120, 0.3);
+    }
+
+    .label-text {
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .mcq-options,
+    .data-driven-options {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mcq-option {
+      padding: 16px 18px;
+      border: 2px solid rgba(100, 100, 120, 0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      -webkit-tap-highlight-color: transparent;
+      background: rgba(40, 40, 50, 0.5);
+      color: #e2e8f0;
+    }
+
+    .mcq-option.selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%);
+      border-color: #6366f1;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    @media (hover: hover) {
+      .bar.clickable:hover {
+        background: linear-gradient(180deg, rgba(99, 102, 241, 0.7) 0%, rgba(139, 92, 246, 0.6) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+
+      .bar.clickable:hover .bar-value {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-10px);
+      }
+
+      .mcq-option:hover {
+        background-color: rgba(50, 50, 60, 0.7);
+        border-color: rgba(100, 100, 120, 0.5);
+        transform: translateX(2px);
+      }
+    }
+
+    .mcq-option-id {
+      font-weight: 700;
+      min-width: 28px;
+      color: #a5b4fc;
+      font-size: 16px;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(30, 30, 38, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .footer button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 14px 32px;
+      min-height: 50px;
+      outline: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      width: 100%;
+      max-width: 400px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .footer button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    .footer button:active {
+      transform: translateY(0);
+    }
+
+    .alert-incorrect,
+    .alert-correct {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      padding: 0;
+      display: none;
+      z-index: 101;
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .alert-incorrect {
+      background-color: rgba(215, 38, 61, 255);
+    }
+
+    .alert-correct {
+      background-color: rgba(21, 179, 159, 1);
+    }
+
+    .alert-content {
+      max-width: 750px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .alert-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      70% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .alert-content p {
+      font-weight: 700;
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: white;
+    }
+
+    .alert-subtitle {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .alert-incorrect button,
+    .alert-correct button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 14px 20px;
+      min-height: 50px;
+      outline: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .alert-incorrect .try-again {
+      background: rgba(255, 255, 255, 0.95);
+      color: #dc2626;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .alert-incorrect .try-again:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .alert-incorrect .see-answer {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-incorrect .see-answer:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .alert-correct .try-again {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-correct .try-again:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .alert-correct .see-answer {
+      background: rgba(255, 255, 255, 0.95);
+      color: #16a34a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .alert-correct .see-answer:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .alert-incorrect button:active,
+    .alert-correct button:active {
+      transform: translateY(0);
+    }
+
+    .validation-message {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.9) 0%, rgba(253, 230, 138, 0.9) 100%);
+      color: #92400e;
+      padding: 14px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 102;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 4px solid #f59e0b;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .intro-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      width: 100%;
+      max-width: 700px;
+      background: rgba(30, 30, 38, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      margin: 95px auto 0;
+    }
+
+    .intro-w {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .intro-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(30, 30, 38, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+
+    .intro-title {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5b4fc 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin: 10px;
+    }
+
+    .back-button_two {
+      position: absolute;
+      left: 20px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .back-button_two:hover {
+      transform: translateX(-3px);
+    }
+
+    .back-button_two svg {
+      width: 26px;
+      height: 26px;
+      stroke: #a5b4fc;
+    }
+
+    .intro-content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .intro-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .intro-section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .intro-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .small-explanation {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border-left: 3px solid #6366f1;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .small-explanation.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .question-type-intro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .question-type-intro-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .question-type-intro-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+    }
+
+    .question-type-intro-text {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      max-width: 600px;
+    }
+
+    .back-button {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 201;
+      transition: all 0.2s ease;
+    }
+
+    .back-button:hover {
+      transform: translateX(-2px);
+    }
+
+    .back-button:active {
+      transform: translateY(0);
+    }
+
+    .back-button-icon {
+      font-size: 20px;
+      color: #a5b4fc;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .start_btn_wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(30, 30, 38, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+    }
+
+    .fixed-start-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 14px 32px;
+      min-height: 50px;
+      outline: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      width: 100%;
+      max-width: 400px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .comp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(15vh - 10px);
+      inset: 0;
+      margin-right: 10px;
+      margin-left: 10px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .completion-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      width: 100%;
+      max-width: 700px;
+      background: rgba(30, 30, 38, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: calc(100% - 25px);
+    }
+
+    .completion-message {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5b4fc 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 32px;
+    }
+
+    .completion-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .completion-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      padding: 14px 24px;
+      min-height: 50px;
+      outline: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      flex: 1;
+      max-width: 200px;
+    }
+
+    .reset-button {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .reset-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    .next-button {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .next-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .completion-button:active {
+      transform: translateY(0);
+    }
+
+    .explanation-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .explanation-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .explanation-content {
+      background: rgba(30, 30, 38, 0.95);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .explanation-modal.active .explanation-content {
+      transform: scale(1);
+    }
+
+    .explanation-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(60, 60, 70, 0.7);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+
+    .explanation-close:hover {
+      background: rgba(80, 80, 90, 0.7);
+      transform: rotate(90deg);
+    }
+
+    .explanation-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 16px;
+      padding-right: 30px;
+    }
+
+    .explanation-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      white-space: pre-line;
+    }
+
+    .explanation-got-it-btn {
+      margin-top: 24px;
+      width: 100%;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .explanation-got-it-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    @media (max-width: 480px) {
+      .main {
+        padding: 70px 12px 100px;
+        min-height: calc(100vh - 70px);
+      }
+
+      .content-wrapper {
+        max-width: 100%;
+        border-radius: 16px;
+        padding: 24px 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .quiz-title {
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+
+      .quiz-title p {
+        margin-top: 10px;
+      }
+
+      .question-badge {
+        padding: 5px 12px;
+        font-size: 11px;
+        margin-bottom: 12px;
+      }
+
+      .chart-wrapper {
+        margin-top: 20px;
+        height: 220px;
+        padding-left: 35px;
+      }
+
+      .chart-container {
+        gap: 8px;
+        padding-right: 5px;
+      }
+
+      .bar {
+        border-radius: 6px 6px 0 0;
+      }
+
+      .bar-value {
+        padding: 4px 8px;
+        font-size: 11px;
+        border-radius: 4px;
+      }
+
+      .bar-value::after {
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 4px solid #8b5cf6;
+      }
+
+      .y-labels {
+        font-size: 10px;
+        transform: translateX(-0px);
+      }
+
+      .label-container {
+        margin-top: 12px;
+        padding-left: 35px;
+        gap: 8px;
+        padding-right: 5px;
+      }
+
+      .label-text {
+        font-size: 12px;
+        margin-top: 6px;
+      }
+
+      .mcq-options,
+      .data-driven-options {
+        margin-top: 18px;
+        gap: 10px;
+      }
+
+      .mcq-option {
+        padding: 14px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        gap: 10px;
+      }
+
+      .mcq-option-id {
+        min-width: 24px;
+        font-size: 14px;
+      }
+
+      .footer {
+        padding: 12px 12px;
+      }
+
+      .footer button {
+        padding: 12px 24px;
+        min-height: 48px;
+        font-size: 15px;
+        border-radius: 10px;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="intro-w">
+    <div class="intro-wrapper">
+      <button class="back-button_two" onclick="window.history.back()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <h1 class="intro-title">Bar Chart</h1>
+    </div>
+  </div>
+
+  <div class="intro-page" id="introPage">
+    <div class="intro-content">
+      <!-- 1️⃣ Topic explanation -->
+      <div class="intro-section">
+        <h2 class="intro-section-title">📊 Bar Chart (Ustun grafik) nima?</h2>
+        <p class="intro-text">
+          Bar chart — bu <b>kategoriyalarni solishtirish</b> uchun ishlatiladigan eng mashhur grafiklardan biri.
+          Har bir ustun ma'lum bir kategoriya yoki guruhni bildiradi, ustunning <b>balandligi esa qiymatni</b>
+          ko‘rsatadi.
+          Masalan, siz turli ichimliklarning sotuvi, viloyatlar bo‘yicha aholi soni yoki haftaning kunlari bo‘yicha
+          daromadni
+          bar chart orqali tezda solishtira olasiz.
+        </p>
+        <p class="intro-text">
+          ➕ Bu grafiklar yordamida siz quyidagilarni o‘rganasiz:
+        </p>
+        <ul class="intro-text" style="margin-left:20px; line-height:1.8;">
+          <li>📈 Eng katta yoki eng kichik qiymatni topish</li>
+          <li>⚖️ Guruhlar o‘rtasidagi farqni solishtirish</li>
+          <li>🔍 Ma’lumotdagi tendensiyani ko‘rish</li>
+        </ul>
+      </div>
+
+      <!-- 2️⃣ Practical example -->
+      <div class="intro-section" style="margin-top:25px;">
+        <h2 class="intro-section-title">☕ Misol: “Ali kafesi”dagi ichimliklar sotuvi</h2>
+        <p class="intro-text">
+          Quyidagi grafikda Ali kafesida bir kunda sotilgan ichimliklar soni ko‘rsatilgan.
+          Har bir ustun — ichimlik turini bildiradi. Eng baland ustun — eng ko‘p sotilgan ichimlikni bildiradi.
+        </p>
+      </div>
+
+      <!-- 3️⃣ Example chart -->
+      <div class="chart-wrapper" style="height:300px; margin-top:25px;">
+        <div class="y-labels">
+          <div>300</div>
+          <div>200</div>
+          <div>100</div>
+          <div>0</div>
+        </div>
+        <div class="chart-container" style="align-items:flex-end; gap:24px;">
+          <div class="bar non-clickable"
+            style="height:60%; width:50px; background:linear-gradient(180deg,#818cf8 0%,#6366f1 100%); border-radius:8px 8px 0 0;">
+            <div class="bar-value" style="opacity:1; left:50%; transform:translate(-50%,-25px); background:#6366f1;">180
+            </div>
+          </div>
+          <div class="bar non-clickable"
+            style="height:90%; width:50px; background:linear-gradient(180deg,#c084fc 0%,#8b5cf6 100%); border-radius:8px 8px 0 0;">
+            <div class="bar-value" style="opacity:1; left:50%; transform:translate(-50%,-25px); background:#8b5cf6;">270
+            </div>
+          </div>
+          <div class="bar non-clickable"
+            style="height:40%; width:50px; background:linear-gradient(180deg,#a78bfa 0%,#7c3aed 100%); border-radius:8px 8px 0 0;">
+            <div class="bar-value" style="opacity:1; left:50%; transform:translate(-50%,-25px); background:#7c3aed;">120
+            </div>
+          </div>
+          <div class="bar non-clickable"
+            style="height:30%; width:50px; background:linear-gradient(180deg,#a78bfa 0%,#6d28d9 100%); border-radius:8px 8px 0 0;">
+            <div class="bar-value" style="opacity:1; left:50%; transform:translate(-50%,-25px); background:#6d28d9;">90
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="label-container" style="padding-left:45px; margin-top:10px; gap:24px;">
+        <div class="label-box">
+          <div class="label-text">Latte</div>
+        </div>
+        <div class="label-box">
+          <div class="label-text">Americano</div>
+        </div>
+        <div class="label-box">
+          <div class="label-text">Mocha</div>
+        </div>
+        <div class="label-box">
+          <div class="label-text">Cappuccino</div>
+        </div>
+      </div>
+
+      <!-- 4️⃣ Explanation -->
+      <div class="small-explanation show" style="margin-top:30px;">
+        Grafikni kuzatsangiz, ustunlar ichimliklarning sotilgan sonini bildiradi.
+        Baland ustun — ko‘p sotilgan degani. Shunday qilib, bar chart sizga raqamlarni tezda solishtirish imkonini
+        beradi.
+      </div>
+
+      <!-- 5️⃣ Motivation -->
+      <div class="intro-section">
+        <p class="intro-text" style="margin-top:20px;">
+          Endi siz ham turli bar chartlar asosida <b>ma’lumotlar</b>ni tahlil qilib ko‘rasiz.
+          🎯 Tayyor bo‘lsangiz, boshlaymiz!
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="start_btn_wrapper">
+    <button class="fixed-start-button" id="startBtn">Boshlash</button>
+  </div>
+
+  <div class="quiz-section hidden" id="quizSection">
+    <div class="progress">
+      <button class="back-button" id="backBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      <div class="progress-center">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="progress-info">
+        <span id="progressCurrent">1</span>/<span id="progressTotal">10</span>
+      </div>
+    </div>
+
+    <div class="validation-message" id="validationMessage">Iltimos, javobni tanlang</div>
+
+    <div class="main">
+      <div class="content-wrapper">
+        <div class="quiz-title" id="quizTitle"></div>
+        <div class="chart-wrapper" id="chartWrapper" style="display:none;">
+          <div class="grid-line" style="top: 0;"></div>
+          <div class="grid-line" style="top: 25%;"></div>
+          <div class="grid-line" style="top: 50%;"></div>
+          <div class="grid-line" style="top: 75%;"></div>
+          <div class="grid-line" style="top: 100%;"></div>
+          <div class="y-labels" id="yLabels"></div>
+          <div class="chart-container" id="chartContainer"></div>
+        </div>
+        <div class="label-container" id="labelContainer"></div>
+        <div class="small-explanation" id="smallExplanation"></div>
+        <div class="mcq-options" id="mcqOptions"></div>
+        <div class="data-driven-options" id="dataDrivenOptions"></div>
+      </div>
+    </div>
+
+    <div class="alert-incorrect" id="alertIncorrect">
+      <div class="alert-content">
+        <div class="alert-icon">⚠️</div>
+        <p id="alertTextIncorrect">Noto'g'ri</p>
+        <div class="alert-subtitle">Javob noto'g'ri. Yana bir bor urinib ko'ring!</div>
+        <div class="button-group">
+          <button class="try-again" id="tryAgainBtn">Yana urinish</button>
+          <button class="see-answer" id="seeAnswerIncorrectBtn">Tushuntirish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-correct" id="alertCorrect">
+      <div class="alert-content">
+        <div class="alert-icon">⚡️</div>
+        <p id="alertTextCorrect">To'g'ri!</p>
+        <div class="alert-subtitle">Ajoyib! Siz to'g'ri javob berdingiz!</div>
+        <div class="button-group">
+          <button class="try-again" id="explanationCorrectBtn">Tushuntirish</button>
+          <button class="see-answer" id="continueBtn">Davom etish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" id="footer">
+      <button id="checkBtn">Tekshirish</button>
+    </div>
+  </div>
+
+  <div class="explanation-modal" id="explanationModal">
+    <div class="explanation-content">
+      <button class="explanation-close" id="explanationClose">✕</button>
+      <h3 class="explanation-title" id="explanationTitle">Tushuntirish</h3>
+      <div class="explanation-text" id="modalExplanationText"></div>
+      <button class="explanation-got-it-btn" id="explanationGotItBtn">Tushundim</button>
+    </div>
+  </div>
+
+  <div class="comp">
+    <div class="completion-screen hidden" id="completionScreen">
+      <div class="completion-message">🎉 Barcha savollar tugallandi.</div>
+      <div class="completion-buttons">
+        <button class="completion-button reset-button" id="resetBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 4v6h6"></path>
+            <path d="M23 20v-6h-6"></path>
+            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+          </svg>
+          Qaytatdan
+        </button>
+        <button class="completion-button next-button" id="nextBtn">Keyingisi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    const playClickSound = () => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.frequency.value = 800;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      osc.start(audioContext.currentTime);
+      osc.stop(audioContext.currentTime + 0.1);
+    };
+
+    const playCorrectSound = () => {
+      const osc1 = audioContext.createOscillator();
+      const osc2 = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioContext.destination);
+      osc1.frequency.value = 523.25;
+      osc2.frequency.value = 659.25;
+      gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      osc1.start(audioContext.currentTime);
+      osc2.start(audioContext.currentTime + 0.1);
+      osc1.stop(audioContext.currentTime + 0.3);
+      osc2.stop(audioContext.currentTime + 0.5);
+    };
+
+    const playWrongSound = () => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.frequency.value = 200;
+      osc.type = 'sawtooth';
+      gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+      osc.start(audioContext.currentTime);
+      osc.stop(audioContext.currentTime + 0.3);
+    };
+
+    const questionTypeIntros = {
+      "bar-chart": {
+        icon: "📊",
+        title: "Bar Chart",
+        description: "Keyingi savollarda sizdan grafikdagi ma'lum bir ustunni tanlash so'raladi. Har bir ustun o'z qiymatiga ega va siz to'g'ri ustunni topishingiz kerak."
+      },
+      "multiple-choice": {
+        icon: "❓",
+        title: "Ko'p Variantli Savollar",
+        description: "Bu savollarda sizga bir nechta variantlar beriladi va siz ulardan to'g'risini tanlashingiz kerak. Grafikka ehtiyoj bo'lmaydi."
+      },
+      "data-driven-multiple-choice-chart": {
+        icon: "📈",
+        title: "Grafik Asosida Savol",
+        description: "Bu savollarda grafikdagi ma'lumotlarni tahlil qilib, berilgan variantlardan to'g'risini tanlaysiz. Ba'zi savollarda bir nechta javobni tanlash talab qilinishi mumkin."
+      }
+    };
+
+    const questions = [
+      {
+        type: "bar-chart",
+        question: "Ali kafesida qaysi ichimlik eng ko‘p sotilgan deb o‘ylaysiz?",
+        smallExplanation: "Har bir ustun ichimlik turini bildiradi, balandligi esa sotilgan miqdorni ko‘rsatadi.",
+        successMessage: "Zo‘r! Siz to‘g‘ri topdingiz.",
+        explanation: "Eng baland ustun eng ko‘p sotilgan ichimlikni bildiradi.",
+        data: [
+          { label: "Latte", value: 150 },
+          { label: "Cappuccino", value: 180 },
+          { label: "Americano", value: 300, correct: true },
+          { label: "Mocha", value: 100 }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi ikkita ichimlikning sotuvi o‘zaro eng yaqin?",
+        successMessage: "Ajoyib! Siz ikkita o‘xshash qiymatni tanladingiz.",
+        explanation: "Latte va Cappuccino sotuvi bir-biriga juda yaqin.",
+        multiSelect: true,
+        data: [
+          { label: "Latte", value: 150, correct: true },
+          { label: "Cappuccino", value: 180, correct: true },
+          { label: "Americano", value: 300 },
+          { label: "Mocha", value: 100 }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi ustun o‘rtacha qiymatdan pastroq sotuvni bildiradi?",
+        successMessage: "Zo‘r! Siz o‘rtachadan past qiymatni aniqladingiz.",
+        explanation: "Mocha ustuni o‘rtacha miqdordan past, ya’ni kamroq sotilgan.",
+        data: [
+          { label: "Latte", value: 160 },
+          { label: "Cappuccino", value: 180 },
+          { label: "Americano", value: 220 },
+          { label: "Mocha", value: 120, correct: true }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Oylik daromad grafigida qaysi ikki oyda daromad kamaygan?",
+        successMessage: "Ajoyib! Siz kamaygan oylarni topdingiz.",
+        explanation: "Iyul va sentabr oylarida ustunlar pastroq, bu kamayishni bildiradi.",
+        multiSelect: true,
+        data: [
+          { label: "Iyun", value: 800 },
+          { label: "Iyul", value: 600, correct: true },
+          { label: "Avgust", value: 850 },
+          { label: "Sentabr", value: 500, correct: true }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi tumanlarda sport zalga qatnovchilar soni 100 dan kam?",
+        successMessage: "Zo‘r! Siz 100 dan kam qiymatlarni topdingiz.",
+        explanation: "Olmazor va Yunusobod tumanlarida qatnovchilar soni 100 dan kam.",
+        multiSelect: true,
+        data: [
+          { label: "Yakkasaroy", value: 130 },
+          { label: "Chilonzor", value: 150 },
+          { label: "Olmazor", value: 80, correct: true },
+          { label: "Yunusobod", value: 90, correct: true }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Quyidagi grafikda harorat o‘lchovlari berilgan. Qaysi kunlarda harorat 30°C dan yuqori?",
+        successMessage: "To‘g‘ri! Siz 30°C dan yuqori kunlarni topdingiz.",
+        explanation: "Chorshanba va Juma kunlari harorat 30°C dan yuqori bo‘lgan.",
+        multiSelect: true,
+        data: [
+          { label: "Dushanba", value: 25 },
+          { label: "Seshanba", value: 28 },
+          { label: "Chorshanba", value: 33, correct: true },
+          { label: "Payshanba", value: 30 },
+          { label: "Juma", value: 35, correct: true }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi ikkita fan talabalar orasida o‘rtacha mashhurlikka ega?",
+        successMessage: "Ajoyib kuzatuv!",
+        explanation: "Fizika va Ingliz tili ustunlari o‘rtacha qiymatlar atrofida joylashgan.",
+        multiSelect: true,
+        data: [
+          { label: "Matematika", value: 250 },
+          { label: "Fizika", value: 160, correct: true },
+          { label: "Ingliz tili", value: 140, correct: true },
+          { label: "Tarix", value: 90 }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Agar oktyabrda 200 birlik qo‘shimcha sotuv bo‘lsa, qaysi oyga tenglashadi?",
+        successMessage: "Zo‘r! Siz prognoz qilishni uddaladingiz.",
+        explanation: "Oktyabr ustuni noyabr bilan tenglashadi, har ikkalasida 900 birlik bo‘ladi.",
+        data: [
+          { label: "Sentyabr", value: 700 },
+          { label: "Oktyabr", value: 700 },
+          { label: "Noyabr", value: 900, correct: true },
+          { label: "Dekabr", value: 950 }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi viloyatda hosil yig‘imi boshqa viloyatlarga nisbatan keskin yuqori?",
+        successMessage: "Zo‘r kuzatuv! Siz g‘ayrioddiy qiymatni topdingiz.",
+        explanation: "Samarqand ustuni boshqalardan ancha baland, bu hosil miqdori katta bo‘lganini bildiradi.",
+        data: [
+          { label: "Andijon", value: 240 },
+          { label: "Namangan", value: 260 },
+          { label: "Samarqand", value: 450, correct: true },
+          { label: "Farg‘ona", value: 250 }
+        ]
+      },
+      {
+        type: "bar-chart",
+        question: "Qaysi ustun qiymati 200 atrofida?",
+        successMessage: "Ajoyib! Siz 200 ga yaqin qiymatni topdingiz.",
+        explanation: "Jizzax ustunining balandligi 200 ga yaqin, bu o‘rtacha natijani bildiradi.",
+        data: [
+          { label: "Toshkent", value: 300 },
+          { label: "Samarqand", value: 260 },
+          { label: "Jizzax", value: 190, correct: true },
+          { label: "Buxoro", value: 100 }
+        ]
+      },
+      {
+        type: "data-driven-multiple-choice-chart",
+        question: "Qaysi viloyatda aholi soniga nisbatan eng ko‘p kitob do‘konlari mavjud deb bo‘lish mumkin?",
+        successMessage: "Zo‘r! Siz nisbiy tahlilni to‘g‘ri tushundingiz.",
+        explanation: "Samarqandda aholi kamroq bo‘lgani uchun jon boshiga do‘konlar ko‘proq to‘g‘ri keladi.",
+        data: [
+          { label: "Toshkent", value: 80 },
+          { label: "Samarqand", value: 120 },
+          { label: "Buxoro", value: 70 },
+          { label: "Namangan", value: 60 }
+        ],
+        options: [
+          { id: "A", text: "Toshkent" },
+          { id: "B", text: "Samarqand" },
+          { id: "C", text: "Buxoro" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "data-driven-multiple-choice-chart",
+        question: "Qaysi oyda xaridlar keskin kamaygan?",
+        successMessage: "Zo‘r! Siz trendni sezdingiz.",
+        explanation: "Iyul oyida sotuvlar keskin tushganini ko‘rish mumkin.",
+        data: [
+          { label: "May", value: 500 },
+          { label: "Iyun", value: 480 },
+          { label: "Iyul", value: 200 },
+          { label: "Avgust", value: 450 }
+        ],
+        options: [
+          { id: "A", text: "May" },
+          { id: "B", text: "Iyul" },
+          { id: "C", text: "Avgust" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "data-driven-multiple-choice-chart",
+        question: "Qaysi kompaniya boshqa kompaniyalarga nisbatan eng katta farqni ko‘rsatgan?",
+        successMessage: "Zo‘r! Siz eng ustun natijani aniqladingiz.",
+        explanation: "C kompaniyasining ustuni nafaqat eng baland, balki ikkinchi o‘rindagi kompaniyadan ham sezilarli farqda.",
+        data: [
+          { label: "A", value: 50 },
+          { label: "B", value: 65 },
+          { label: "C", value: 90 },
+          { label: "D", value: 40 }
+        ],
+        options: [
+          { id: "A", text: "A kompaniya" },
+          { id: "B", text: "B kompaniya" },
+          { id: "C", text: "C kompaniya" },
+          { id: "D", text: "D kompaniya" }
+        ],
+        correctAnswer: "C"
+      }
+      ,
+      {
+        type: "data-driven-multiple-choice-chart",
+        question: "Qaysi shaharlar sotuvi o‘xshash natijalarni ko‘rsatmoqda?",
+        successMessage: "Zo‘r kuzatuv! Siz o‘xshash qiymatlarni topdingiz.",
+        explanation: "Andijon va Namangan shaharlaridagi ustunlar balandligi o‘xshash, demak sotuvi ham yaqin.",
+        data: [
+          { label: "Andijon", value: 180 },
+          { label: "Namangan", value: 190 },
+          { label: "Samarqand", value: 250 },
+          { label: "Buxoro", value: 100 }
+        ],
+        options: [
+          { id: "A", text: "Andijon va Namangan" },
+          { id: "B", text: "Samarqand va Buxoro" },
+          { id: "C", text: "Buxoro va Andijon" }
+        ],
+        correctAnswer: "A"
+      },
+      {
+        type: "data-driven-multiple-choice-chart",
+        question: "Qaysi oyda o‘sish eng barqaror bo‘lgan?",
+        successMessage: "Ajoyib! Siz barqarorlikni to‘g‘ri aniqladingiz.",
+        explanation: "Avgust oyida ustunlar oralig‘idagi farq eng kichik, ya’ni barqaror o‘sish kuzatilgan.",
+        data: [
+          { label: "Iyun", value: 400 },
+          { label: "Iyul", value: 410 },
+          { label: "Avgust", value: 420 },
+          { label: "Sentabr", value: 600 }
+        ],
+        options: [
+          { id: "A", text: "Iyun" },
+          { id: "B", text: "Avgust" },
+          { id: "C", text: "Sentabr" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "multiple-choice",
+        question: "Bar chart odatda qaysi maqsadda ishlatiladi?",
+        successMessage: "To‘g‘ri! Siz asosiy maqsadni bildingiz.",
+        explanation: "Bar chart kategoriyalar o‘rtasidagi farqni vizual tarzda ko‘rsatadi.",
+        options: [
+          { id: "A", text: "Vaqt o‘tishi bilan o‘zgarishni ko‘rsatish" },
+          { id: "B", text: "Kategoriyalarni solishtirish" },
+          { id: "C", text: "Ranglarni tahlil qilish" },
+          { id: "D", text: "Xaritada joylashuvni ko‘rsatish" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "multiple-choice",
+        question: "Vertikal o‘q odatda nimani bildiradi?",
+        successMessage: "To‘g‘ri! Siz o‘qlarni tushundingiz.",
+        explanation: "Vertikal o‘q qiymatni, gorizontal o‘q esa kategoriyani bildiradi.",
+        options: [
+          { id: "A", text: "Kategoriya nomlarini" },
+          { id: "B", text: "Qiymat yoki miqdorni" },
+          { id: "C", text: "Rang intensivligini" },
+          { id: "D", text: "Sana va vaqtni" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "multiple-choice",
+        question: "Bar chartdagi ustunlar orasidagi masofa nimani bildiradi?",
+        successMessage: "Ajoyib! Siz struktura elementini tushundingiz.",
+        explanation: "Masofa har bir kategoriya orasidagi bo‘shliqni bildiradi, u farqlashni osonlashtiradi.",
+        options: [
+          { id: "A", text: "Ustunlar sonini" },
+          { id: "B", text: "Kategoriya orasidagi bo‘shliqni" },
+          { id: "C", text: "Qiymat farqini" },
+          { id: "D", text: "Grafik o‘lchamini" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "multiple-choice",
+        question: "Gorizontal bar chart vertikal bar chartdan nimasi bilan farq qiladi?",
+        successMessage: "Zo‘r! Siz turlar farqini tushundingiz.",
+        explanation: "Gorizontal chartda ustunlar yon tomonga cho‘ziladi, bu nomlar uzun bo‘lganda qulay.",
+        options: [
+          { id: "A", text: "Qiymat ko‘rsatmaydi" },
+          { id: "B", text: "Ustunlar gorizontal joylashadi" },
+          { id: "C", text: "Faqat vaqtli ma’lumotlar uchun ishlatiladi" },
+          { id: "D", text: "Ranglardan foydalanmaydi" }
+        ],
+        correctAnswer: "B"
+      },
+      {
+        type: "multiple-choice",
+        question: "Bar chart yordamida nima qilinmaydi?",
+        successMessage: "To‘g‘ri! Siz grafik chegarasini bildingiz.",
+        explanation: "Bar chart vaqt davomida o‘zgarishni ko‘rsatish uchun mo‘ljallanmagan, bu uchun line chart ishlatiladi.",
+        options: [
+          { id: "A", text: "Kategoriyalarni solishtirish" },
+          { id: "B", text: "Eng katta qiymatni aniqlash" },
+          { id: "C", text: "Vaqt o‘tishi bilan o‘zgarishni kuzatish" },
+          { id: "D", text: "Eng kichik qiymatni topish" }
+        ],
+        correctAnswer: "C"
+      }
+    ];
+
+
+    let currentQuestionIndex = 0;
+    let selectedBars = [];
+    let selectedOptions = [];
+    let isAnswered = false;
+    let attemptCount = 0;
+    let showingIntro = false;
+    let seenQuestionTypes = new Set();
+
+    const elements = {
+      introWrapper: document.querySelector(".intro-wrapper"),
+      introPage: document.getElementById("introPage"),
+      quizSection: document.getElementById("quizSection"),
+      completionScreen: document.getElementById("completionScreen"),
+      startBtn: document.getElementById("startBtn"),
+      backBtn: document.getElementById("backBtn"),
+      chartContainer: document.getElementById("chartContainer"),
+      labelContainer: document.getElementById("labelContainer"),
+      quizTitle: document.getElementById("quizTitle"),
+      checkBtn: document.getElementById("checkBtn"),
+      alertIncorrect: document.getElementById("alertIncorrect"),
+      alertCorrect: document.getElementById("alertCorrect"),
+      tryAgainBtn: document.getElementById("tryAgainBtn"),
+      seeAnswerIncorrectBtn: document.getElementById("seeAnswerIncorrectBtn"),
+      explanationCorrectBtn: document.getElementById("explanationCorrectBtn"),
+      continueBtn: document.getElementById("continueBtn"),
+      progressFill: document.getElementById("progressFill"),
+      progressCurrent: document.getElementById("progressCurrent"),
+      progressTotal: document.getElementById("progressTotal"),
+      footer: document.getElementById("footer"),
+      yLabels: document.getElementById("yLabels"),
+      validationMessage: document.getElementById("validationMessage"),
+      chartWrapper: document.getElementById("chartWrapper"),
+      mcqOptions: document.getElementById("mcqOptions"),
+      dataDrivenOptions: document.getElementById("dataDrivenOptions"),
+      resetBtn: document.getElementById("resetBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      explanationModal: document.getElementById("explanationModal"),
+      explanationClose: document.getElementById("explanationClose"),
+      explanationTitle: document.getElementById("explanationTitle"),
+      modalExplanationText: document.getElementById("modalExplanationText"),
+      explanationGotItBtn: document.getElementById("explanationGotItBtn")
+    };
+
+    document.addEventListener('click', (e) => {
+      if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+        playClickSound();
+      }
+    });
+
+    elements.startBtn.addEventListener("click", () => {
+      elements.introWrapper.classList.add("hidden");
+      elements.introPage.classList.add("hidden");
+      elements.startBtn.parentElement.classList.add("hidden");
+      elements.quizSection.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    elements.backBtn.addEventListener("click", () => {
+      elements.introWrapper.classList.remove("hidden");
+      elements.quizSection.classList.add("hidden");
+      elements.introPage.classList.remove("hidden");
+      elements.startBtn.parentElement.classList.remove("hidden");
+    });
+
+    elements.resetBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      seenQuestionTypes.clear();
+      elements.completionScreen.classList.add("hidden");
+      elements.quizSection.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    elements.nextBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      seenQuestionTypes.clear();
+      elements.completionScreen.classList.add("hidden");
+      elements.quizSection.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    elements.explanationClose.addEventListener("click", () => {
+      elements.explanationModal.classList.remove("active");
+    });
+
+    elements.explanationGotItBtn.addEventListener("click", () => {
+      elements.explanationModal.classList.remove("active");
+    });
+
+    elements.explanationModal.addEventListener("click", (e) => {
+      if (e.target === elements.explanationModal) {
+        elements.explanationModal.classList.remove("active");
+      }
+    });
+
+    const showQuestionTypeIntro = (q) => {
+      showingIntro = true;
+      const intro = questionTypeIntros[q.type];
+
+      if (!intro) {
+        showingIntro = false;
+        renderActualQuestion(q);
+        return;
+      }
+
+      elements.mcqOptions.innerHTML = "";
+      elements.dataDrivenOptions.innerHTML = "";
+      elements.mcqOptions.style.display = "none";
+      elements.dataDrivenOptions.style.display = "none";
+      document.getElementById('smallExplanation').classList.remove('show');
+      elements.chartWrapper.style.display = "none";
+      elements.labelContainer.innerHTML = "";
+
+      const introHTML = `
+          <div class="question-type-intro">
+            <div class="question-type-intro-icon">${intro.icon}</div>
+            <h2 class="question-type-intro-title">${intro.title}</h2>
+            <p class="question-type-intro-text">${intro.description}</p>
+          </div>
+        `;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = introHTML;
+      elements.chartWrapper.parentElement.insertBefore(tempDiv.firstElementChild, elements.chartWrapper);
+
+      elements.quizTitle.innerHTML = `<div class="question-badge">Yangi savol turi</div>`;
+
+      elements.footer.innerHTML = '<button class="check-btn" id="understoodBtn">Tushundim</button>';
+
+      const understoodBtn = document.getElementById("understoodBtn");
+      if (understoodBtn) {
+        understoodBtn.addEventListener("click", () => {
+          showingIntro = false;
+          const introElement = document.querySelector('.question-type-intro');
+          if (introElement) {
+            introElement.remove();
+          }
+          renderActualQuestion(q);
+        });
+      }
+
+      updateProgress();
+    };
+
+    const renderActualQuestion = (q) => {
+      isAnswered = false;
+      selectedBars = [];
+      selectedOptions = [];
+      attemptCount = 0;
+
+      const badgeText = q.type === "multiple-choice" ? "Ko'p variantli savol" :
+        (q.type === "data-driven-multiple-choice-chart" && q.multiSelect) ? "Bir nechta javobni tanlang" :
+          (q.type === "bar-chart" && q.multiSelect) ? "Bir nechta ustunni tanlang" :
+            q.type === "bar-chart" ? "Ustunni tanlash" : "";
+
+      const badge = badgeText ? `<div class="question-badge">${badgeText}</div>` : "";
+      elements.quizTitle.innerHTML = `${badge}<p>${q.question}</p>`;
+
+      elements.chartContainer.innerHTML = "";
+      elements.labelContainer.innerHTML = "";
+      elements.mcqOptions.innerHTML = "";
+      elements.dataDrivenOptions.innerHTML = "";
+
+      // Fix 1: Show chart for question 4 even though it's type is "multiple-choice"
+      if (q.type === "bar-chart" || q.type === "data-driven-multiple-choice-chart" || q.showChart) {
+        elements.chartWrapper.style.display = "block";
+        renderChart(q);
+      } else {
+        elements.chartWrapper.style.display = "none";
+      }
+
+      if (q.type === "multiple-choice") {
+        // Fix 2: Pass multiSelect parameter to renderMCQ
+        renderMCQ(q, q.multiSelect);
+        elements.mcqOptions.style.display = "flex";
+      } else if (q.type === "data-driven-multiple-choice-chart") {
+        renderDataDrivenMCQ(q);
+        elements.dataDrivenOptions.style.display = "flex";
+      }
+
+      updateSmallExplanation();
+
+      elements.alertIncorrect.style.display = "none";
+      elements.alertCorrect.style.display = "none";
+      elements.footer.style.display = "flex";
+      elements.footer.innerHTML = '<button id="checkBtn">Tekshirish</button>';
+
+      const checkBtn = document.getElementById("checkBtn");
+      if (checkBtn) {
+        checkBtn.addEventListener("click", handleCheckAnswer);
+      }
+
+      updateProgress();
+    };
+    const renderQuestion = () => {
+      const q = questions[currentQuestionIndex];
+      const questionType = q.type;
+
+      if (!seenQuestionTypes.has(questionType)) {
+        seenQuestionTypes.add(questionType);
+        showQuestionTypeIntro(q);
+        return;
+      }
+
+      renderActualQuestion(q);
+    };
+
+    const updateSmallExplanation = () => {
+      const q = questions[currentQuestionIndex];
+      const smallExplanationEl = document.getElementById('smallExplanation');
+
+      if (q.smallExplanation && q.smallExplanation !== null && q.smallExplanation !== "none") {
+        smallExplanationEl.textContent = q.smallExplanation;
+        smallExplanationEl.classList.add('show');
+      } else {
+        smallExplanationEl.classList.remove('show');
+      }
+    };
+
+    const renderChart = (q) => {
+      const values = q.data.map(d => d.value);
+      const maxValue = Math.max(...values);
+      const yMax = Math.ceil(maxValue / 50) * 50 + 50;
+      const yStep = yMax / 4;
+
+      elements.yLabels.innerHTML = "";
+      for (let i = 4; i >= 0; i--) {
+        const label = document.createElement("div");
+        label.textContent = Math.round(yStep * i);
+        elements.yLabels.appendChild(label);
+      }
+
+      q.data.forEach((item, i) => {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+
+        if (q.type === "data-driven-multiple-choice-chart" || q.showChart) {
+          bar.classList.add("non-clickable");
+          bar.style.backgroundColor = item.color;
+        } else {
+          bar.classList.add("clickable");
+          bar.addEventListener("pointerdown", (e) => {
+            toggleSelectBar(bar);
+            e.preventDefault();
+            e.stopPropagation();
+          });
+        }
+
+        bar.style.height = `${(item.value / yMax) * 100}%`;
+        bar.dataset.correct = item.correct || false;
+        bar.dataset.index = i;
+        bar.innerHTML = `<div class="bar-value">${item.value}</div>`;
+        elements.chartContainer.appendChild(bar);
+
+        const labelBox = document.createElement("div");
+        labelBox.className = "label-box";
+        labelBox.innerHTML = `
+            <div class="label-line"></div>
+            <div class="label-text">${item.label}</div>
+          `;
+        elements.labelContainer.appendChild(labelBox);
+      });
+    };
+
+    const renderMCQ = (q, multiSelect = false) => {
+      q.options.forEach((option) => {
+        const optionDiv = document.createElement("div");
+        optionDiv.className = "mcq-option";
+        optionDiv.dataset.id = option.id;
+        optionDiv.innerHTML = `<span class="mcq-option-id">${option.id}.</span><span>${option.text}</span>`;
+        // Fix 2: Pass multiSelect parameter to toggleSelectOption
+        optionDiv.addEventListener("click", () => toggleSelectOption(optionDiv, multiSelect));
+        elements.mcqOptions.appendChild(optionDiv);
+      });
+    };
+
+    const renderDataDrivenMCQ = (q) => {
+      q.options.forEach((option) => {
+        const optionDiv = document.createElement("div");
+        optionDiv.className = "mcq-option";
+        optionDiv.dataset.id = option.id;
+        optionDiv.innerHTML = `<span class="mcq-option-id">${option.id}.</span><span>${option.text}</span>`;
+        optionDiv.addEventListener("click", () => toggleSelectOption(optionDiv, q.multiSelect));
+        elements.dataDrivenOptions.appendChild(optionDiv);
+      });
+    };
+
+
+    const toggleSelectBar = (bar) => {
+      if (isAnswered) return;
+
+      const q = questions[currentQuestionIndex];
+      const barId = bar.dataset.index;
+
+      if (selectedBars.includes(barId)) {
+        bar.classList.remove("selected");
+        bar.classList.add("unselected");
+
+        bar.classList.remove("bar-hover");
+        const barValue = bar.querySelector('.bar-value');
+        if (barValue) {
+          barValue.style.opacity = '0';
+          barValue.style.transform = 'translateX(-50%) translateY(5px)';
+          barValue.style.transition = 'none';
+          void barValue.offsetWidth;
+        }
+
+        setTimeout(() => {
+          bar.classList.remove("unselected");
+          if (barValue) {
+            barValue.style.transition = '';
+          }
+        }, 250);
+
+        selectedBars = selectedBars.filter(id => id !== barId);
+
+        bar.style.background = "linear-gradient(180deg, rgba(99, 102, 241, 0.4) 0%, rgba(139, 92, 246, 0.3) 100%)";
+        bar.style.borderColor = "transparent";
+        bar.style.boxShadow = "none";
+        bar.style.transform = "";
+
+        return;
+      }
+
+      // Only clear previous selections if NOT multiSelect
+      if (!q.multiSelect) {
+        selectedBars.forEach(id => {
+          const prevBar = document.querySelector(`.bar[data-index="${id}"]`);
+          if (prevBar) {
+            prevBar.classList.remove("selected", "bar-hover");
+            prevBar.classList.add("unselected");
+
+            const prevBarValue = prevBar.querySelector('.bar-value');
+            if (prevBarValue) {
+              prevBarValue.style.opacity = '0';
+              prevBarValue.style.transform = 'translateX(-50%) translateY(5px)';
+              prevBarValue.style.transition = 'none';
+              void prevBarValue.offsetWidth;
+            }
+
+            setTimeout(() => {
+              prevBar.classList.remove("unselected");
+              if (prevBarValue) {
+                prevBarValue.style.transition = '';
+              }
+            }, 250);
+
+            prevBar.style.background = "linear-gradient(180deg, rgba(99, 102, 241, 0.4) 0%, rgba(139, 92, 246, 0.3) 100%)";
+            prevBar.style.borderColor = "transparent";
+            prevBar.style.boxShadow = "none";
+            prevBar.style.transform = "";
+          }
+        });
+        selectedBars = [barId];
+      } else {
+        // For multiSelect, just add to the array
+        selectedBars.push(barId);
+      }
+
+      bar.classList.add("selected");
+      bar.style.background = "linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%)";
+      bar.style.borderColor = "#4c1d95";
+      bar.style.boxShadow = "0 4px 12px rgba(99, 102, 241, 0.4)";
+      bar.style.transform = "";
+
+      const barValue = bar.querySelector('.bar-value');
+      if (barValue) {
+        barValue.style.opacity = '';
+        barValue.style.transform = '';
+        barValue.style.transition = '';
+      }
+    };
+
+    const toggleSelectOption = (optionDiv, multiSelect = false) => {
+      if (isAnswered) return;
+
+      const optionId = optionDiv.dataset.id;
+
+      if (selectedOptions.includes(optionId)) {
+        optionDiv.classList.remove("selected");
+        selectedOptions = selectedOptions.filter(id => id !== optionId);
+      } else {
+        if (!multiSelect) {
+          document.querySelectorAll(".mcq-option.selected").forEach(opt => {
+            opt.classList.remove("selected");
+          });
+          selectedOptions = [];
+        }
+        optionDiv.classList.add("selected");
+        selectedOptions.push(optionId);
+      }
+    };
+
+    const showValidationMessage = (message) => {
+      elements.validationMessage.textContent = message;
+      elements.validationMessage.style.display = "block";
+      setTimeout(() => {
+        elements.validationMessage.style.display = "none";
+      }, 2500);
+    };
+
+    const handleCheckAnswer = () => {
+      const q = questions[currentQuestionIndex];
+
+      if (q.type === "bar-chart") {
+        if (selectedBars.length === 0) {
+          showValidationMessage("Iltimos, javobni tanlang");
+          return;
+        }
+      } else if (selectedOptions.length === 0) {
+        showValidationMessage("Iltimos, javobni tanlang");
+        return;
+      }
+
+      attemptCount++;
+      const isCorrect = checkAnswer(q);
+      isAnswered = true;
+
+      if (isCorrect) {
+        playCorrectSound();
+        showCorrectAlert();
+      } else {
+        playWrongSound();
+        showIncorrectAlert();
+      }
+    };
+
+    const checkAnswer = (q) => {
+      if (q.type === "bar-chart") {
+        const correctCount = q.data.filter(d => d.correct).length;
+
+        const allCorrect = selectedBars.every(id => {
+          const bar = document.querySelector(`.bar[data-index="${id}"]`);
+          return bar && bar.dataset.correct === "true";
+        });
+
+        return allCorrect && selectedBars.length === correctCount;
+      } else if (q.type === "multiple-choice") {
+        if (q.multiSelect) {
+          const correctAnswers = q.correctAnswers.sort();
+          const userAnswers = selectedOptions.sort();
+          return JSON.stringify(correctAnswers) === JSON.stringify(userAnswers);
+        } else {
+          return selectedOptions.length === 1 && selectedOptions[0] === q.correctAnswer;
+        }
+      } else if (q.type === "data-driven-multiple-choice-chart") {
+        if (q.multiSelect) {
+          const correctAnswers = q.correctAnswers.sort();
+          const userAnswers = selectedOptions.sort();
+          return JSON.stringify(correctAnswers) === JSON.stringify(userAnswers);
+        } else {
+          return selectedOptions.length === 1 && selectedOptions[0] === q.correctAnswer;
+        }
+      }
+      return false;
+    };
+
+    const showIncorrectAlert = () => {
+      elements.alertIncorrect.style.display = 'block';
+
+      const tryAgainBtn = document.getElementById('tryAgainBtn');
+      const seeAnswerBtn = document.getElementById('seeAnswerIncorrectBtn');
+
+      if (tryAgainBtn) {
+        const newTryAgainBtn = tryAgainBtn.cloneNode(true);
+        tryAgainBtn.parentNode.replaceChild(newTryAgainBtn, tryAgainBtn);
+        newTryAgainBtn.addEventListener('click', handleTryAgain);
+      }
+
+      if (seeAnswerBtn) {
+        const newSeeAnswerBtn = seeAnswerBtn.cloneNode(true);
+        seeAnswerBtn.parentNode.replaceChild(newSeeAnswerBtn, seeAnswerBtn);
+        newSeeAnswerBtn.addEventListener('click', () => showExplanationInChart(false));
+      }
+    };
+
+    const showCorrectAlert = () => {
+      elements.alertCorrect.style.display = 'block';
+
+      const explanationBtn = document.getElementById('explanationCorrectBtn');
+      const continueBtn = document.getElementById('continueBtn');
+
+      if (explanationBtn) {
+        const newExplanationBtn = explanationBtn.cloneNode(true);
+        explanationBtn.parentNode.replaceChild(newExplanationBtn, explanationBtn);
+        newExplanationBtn.addEventListener('click', () => showExplanationInChart(true));
+      }
+
+      if (continueBtn) {
+        const newContinueBtn = continueBtn.cloneNode(true);
+        continueBtn.parentNode.replaceChild(newContinueBtn, continueBtn);
+        newContinueBtn.addEventListener('click', handleContinue);
+      }
+    };
+
+    const hideAllAlerts = () => {
+      elements.alertIncorrect.style.display = 'none';
+      elements.alertCorrect.style.display = 'none';
+    };
+
+    const showExplanationInChart = (isCorrect) => {
+      const q = questions[currentQuestionIndex];
+
+      hideAllAlerts();
+
+      elements.mcqOptions.innerHTML = "";
+      elements.dataDrivenOptions.innerHTML = "";
+      elements.mcqOptions.style.display = "none";
+      elements.dataDrivenOptions.style.display = "none";
+      document.getElementById('smallExplanation').classList.remove('show');
+      elements.chartWrapper.style.display = "none";
+      elements.labelContainer.innerHTML = "";
+
+      let explanationTitle = "";
+      let explanationText = "";
+
+      if (isCorrect) {
+        explanationTitle = "To'g'ri javob! ✅";
+        explanationText = q.successMessage || "Siz to'g'ri javob berdingiz!\n\n";
+        explanationText += q.explanation || "Bu to'g'ri javob.";
+      } else {
+        explanationTitle = "Tushuntirish 📖";
+        explanationText = "Sizning javobingiz noto'g'ri.\n\n";
+        explanationText += q.explanation || "To'g'ri javobni ko'rsatish kerak edi.";
+      }
+
+      const introHTML = `
+          <div class="question-type-intro">
+            <h2 class="question-type-intro-title">${explanationTitle}</h2>
+            <p class="question-type-intro-text">${explanationText}</p>
+          </div>
+        `;
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = introHTML;
+      elements.chartWrapper.parentElement.insertBefore(tempDiv.firstElementChild, elements.chartWrapper);
+
+      const badge = isCorrect ?
+        '<div class="question-badge" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%); border-color: rgba(16, 185, 129, 0.3);">To\'g\'ri!</div>' :
+        '<div class="question-badge" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%); border-color: rgba(239, 68, 68, 0.3);">Noto\'g\'ri</div>';
+
+      elements.quizTitle.innerHTML = badge;
+
+      if (isCorrect) {
+        elements.footer.innerHTML = '<button class="check-btn" id="continueFromExplanationBtn">Davom etish</button>';
+        const continueFromExplanationBtn = document.getElementById("continueFromExplanationBtn");
+        if (continueFromExplanationBtn) {
+          continueFromExplanationBtn.addEventListener("click", handleContinue);
+        }
+      } else {
+        elements.footer.innerHTML = '<button class="check-btn" id="tryAgainFromExplanationBtn">Yana urinish</button>';
+        const tryAgainFromExplanationBtn = document.getElementById("tryAgainFromExplanationBtn");
+        if (tryAgainFromExplanationBtn) {
+          tryAgainFromExplanationBtn.addEventListener("click", () => {
+            const introElement = document.querySelector('.question-type-intro');
+            if (introElement) {
+              introElement.remove();
+            }
+            isAnswered = false;
+            selectedBars = [];
+            selectedOptions = [];
+            attemptCount = 0;
+            renderActualQuestion(q);
+          });
+        }
+      }
+    };
+
+    const resetAllSelections = () => {
+      document.querySelectorAll(".bar").forEach(bar => {
+        bar.classList.remove("selected", "correct-answer");
+        bar.classList.add("unselected");
+
+        const barValue = bar.querySelector('.bar-value');
+        if (barValue) {
+          barValue.style.opacity = '0';
+          barValue.style.transform = 'translateX(-50%) translateY(5px)';
+        }
+
+        setTimeout(() => bar.classList.remove("unselected"), 250);
+
+        bar.style.background = "linear-gradient(180deg, rgba(99, 102, 241, 0.4) 0%, rgba(139, 92, 246, 0.3) 100%)";
+        bar.style.borderColor = "transparent";
+        bar.style.boxShadow = "none";
+      });
+
+      document.querySelectorAll(".mcq-option.selected").forEach(opt => {
+        opt.classList.remove("selected");
+      });
+
+      selectedBars = [];
+      selectedOptions = [];
+    };
+
+    const handleTryAgain = () => {
+      hideAllAlerts();
+
+      if (attemptCount >= 2) {
+        setTimeout(() => {
+          showExplanationInChart(false);
+        }, 300);
+      } else {
+        isAnswered = false;
+        resetAllSelections();
+      }
+    };
+
+    const handleContinue = () => {
+      hideAllAlerts();
+
+      const introElement = document.querySelector('.question-type-intro');
+      if (introElement) {
+        introElement.remove();
+      }
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex >= questions.length) {
+        elements.quizSection.classList.add("hidden");
+        elements.completionScreen.classList.remove("hidden");
+        return;
+      }
+
+      renderQuestion();
+    };
+
+    const updateProgress = () => {
+      const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+      elements.progressFill.style.width = `${progress}%`;
+      elements.progressCurrent.textContent = currentQuestionIndex + 1;
+      elements.progressTotal.textContent = questions.length;
+    };
+  </script>
+</body>
+
+</html>
